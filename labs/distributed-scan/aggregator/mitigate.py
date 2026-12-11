@@ -2,8 +2,9 @@
 """Mitigation: follows the aggregator's alert log and asks the router to
 block each alerted source, once per source.
 
-Usage: ./mitigate.py           follow /var/log/aggregator/alerts.jsonl
-       ./mitigate.py --reset   empty the router's block list
+Usage: ./mitigate.py              block every source in alerts.jsonl, then follow it
+       ./mitigate.py --new-only   only react to alerts written from now on
+       ./mitigate.py --reset      empty the router's block list
 """
 import argparse
 import json
@@ -22,11 +23,13 @@ def request(line):
         return s.makefile().readline().strip() or 'ERR no reply'
 
 
-def follow(path):
-    """Yield complete lines of path, from the start, then as they are appended."""
+def follow(path, from_end=False):
+    """Yield complete lines of path, from the start (or end), then as they are appended."""
     while not os.path.exists(path):
         time.sleep(1)
     with open(path) as f:
+        if from_end:
+            f.seek(0, os.SEEK_END)
         part = ''
         while True:
             chunk = f.readline()
@@ -50,6 +53,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--reset', action='store_true', help='unblock all sources')
+    ap.add_argument('--new-only', action='store_true',
+                    help='ignore alerts already in the log, e.g. from earlier runs')
     args = ap.parse_args()
 
     if args.reset:
@@ -59,7 +64,7 @@ def main():
 
     blocked = set()
     say('following %s' % ALERTS)
-    for line in follow(ALERTS):
+    for line in follow(ALERTS, from_end=args.new_only):
         try:
             src = json.loads(line)['src']
         except (ValueError, KeyError, TypeError):
