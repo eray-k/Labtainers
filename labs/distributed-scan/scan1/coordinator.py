@@ -15,9 +15,11 @@ import time
 
 WORKERS = ['203.0.113.11', '203.0.113.12', '203.0.113.13']
 HOSTS = ['192.168.10.10', '192.168.10.11', '192.168.10.12']
-PORTS = [21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995,
-         1433, 1521, 1723, 2049, 3306, 3389, 5432, 5900, 6379, 8000, 8080,
-         8443, 9200, 11211, 27017]
+# Labtainers fills in the extra ports and the default delay per student
+PORTS = sorted(set([21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993,
+                    995, 1433, 1521, 1723, 2049, 3306, 3389, 5432, 5900, 6379, 8000,
+                    8080, 8443, 9200, 11211, 27017] +
+                   [WEB_EXTRA_PORT, SSH_EXTRA_PORT, DB_EXTRA_PORT]))
 
 
 def split(hosts, ports, n, strategy):
@@ -50,7 +52,7 @@ def main():
     ap.add_argument('--hosts', default=','.join(HOSTS))
     ap.add_argument('--ports', default=','.join(map(str, PORTS)))
     ap.add_argument('--strategy', choices=['port', 'host', 'random'], default='port')
-    ap.add_argument('--delay', type=float, default=6.0,
+    ap.add_argument('--delay', type=float, default=SCAN_DELAY,
                     help='seconds between probes of one worker')
     args = ap.parse_args()
 

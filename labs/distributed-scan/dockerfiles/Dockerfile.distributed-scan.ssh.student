@@ -48,7 +48,7 @@ ADD $labdir/sys_$lab.tar.gz /
 RUN useradd -ms /bin/bash $user_name
 RUN echo "$user_name:$password" | chpasswd
 RUN adduser $user_name sudo
-RUN systemctl enable sensor ssh
+RUN systemctl enable sensor ssh extrasvc
 # replace above with below for centos/fedora
 #RUN usermod $user_name -a -G wheel
 

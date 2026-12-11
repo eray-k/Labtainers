@@ -54,6 +54,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mode', choices=['user', 'monitor'])
-    ap.add_argument('--period', type=float, default=30)
+    ap.add_argument('--period', type=float, default=MONITOR_PERIOD)
     args = ap.parse_args()
     user() if args.mode == 'user' else monitor(args.period)
