@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Per-source view over the events of ALL sensors: which hosts and ports each
-source touched and how many attempts hit closed ports.
+source touched, how many attempts hit closed ports, and any central alerts.
 
 Usage: ./summary.py [--since SECONDS]
 """
 import argparse
 import json
+import os
 import time
 from collections import defaultdict
 
 EVENTS = '/var/log/aggregator/events.jsonl'
+ALERTS = '/var/log/aggregator/alerts.jsonl'
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--since', type=float, default=None,
@@ -38,3 +40,19 @@ for src, s in sorted(stats.items()):
     print('%-15s %6d %7d %6d %6d %8.0f  %s' % (
         src, s['n'], s['closed'], len(s['hosts']), len(s['ports']),
         s['last'] - s['first'], ','.join(sorted(s['hosts']))))
+
+if os.path.exists(ALERTS):
+    alerts = []
+    with open(ALERTS) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            al = json.loads(line)
+            if al['ts'] >= cutoff:
+                alerts.append(al)
+    if alerts:
+        print('\nCentral alerts (%d):' % len(alerts))
+        for al in alerts:
+            ts_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(al['ts']))
+            print('%s  %-15s  %s' % (ts_str, al['src'], al['reason']))
