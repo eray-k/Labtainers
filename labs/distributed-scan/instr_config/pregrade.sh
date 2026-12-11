@@ -14,8 +14,6 @@ END
 # 1) Create solution artifacts to campare against student artifacts;
 # 2) Process student artifacts into a different form, e.g., extracting
 #    browser sqlite data as in the default instance of this file below.
-# 
-# 
 #
 homedir=$1
 # destdir includes the container 
@@ -24,7 +22,6 @@ dbg=/tmp/pregrade.log
 cd $homedir/$destdir
 is_sqlite=`which sqlite3`
 if [ ! -z $is_sqlite ]; then
-   #echo $is_sqlite
    here=`pwd`
    places=$here/.mozilla/firefox/*default/places.sqlite
    for fname in $(ls $places 2> /dev/null); do
@@ -37,6 +34,14 @@ if [ ! -z $is_sqlite ]; then
    done
 fi
 
-#
-#  Add other processing below.
-#
+# Collect coordinator run headers on scan1 into a static file for results.config.
+if [ -d "$homedir/$destdir/scans" ]; then
+   outpath="$homedir/$destdir/.local/result"
+   mkdir -p "$outpath"
+   : > "$outpath/scan_runs.jsonl"
+   for f in "$homedir/$destdir"/scans/run-*.jsonl; do
+     if [ -f "$f" ]; then
+       head -n 1 "$f" >> "$outpath/scan_runs.jsonl"
+     fi
+   done
+fi
